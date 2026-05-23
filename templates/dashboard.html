@@ -1,0 +1,336 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Student Performance Tracking{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Dashboard</h1>
+</div>
+
+<!-- Content Row -->
+<div class="row">
+    <!-- Total Students Card -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Total Students</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_students }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-users fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Subjects Card -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Total Subjects</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_subjects }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-book fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Grades Card -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            Total Grades</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ total_grades }}</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-clipboard-list fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- All Students Average Performance Card -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            All Students Average</div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">{{ average_percentage }}%</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-chart-line fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Student Results Section (REPLACES Recent Students) -->
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Student Results</h6>
+            </div>
+            <div class="card-body">
+                <!-- Search Bar -->
+                <div class="row mb-4">
+                    <div class="col-md-8">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="studentIdSearch" placeholder="Enter Student Roll No / Student ID to search results...">
+                            <button class="btn btn-primary" type="button" id="searchBtn">
+                                <i class="fas fa-search"></i> Search Results
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loading Spinner -->
+                <div id="loadingSpinner" class="text-center" style="display: none;">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2">Searching student results...</p>
+                </div>
+
+                <!-- Results Display -->
+                <div id="searchResults" style="display: none;">
+                    <!-- Student Info -->
+                    <div class="row mb-3">
+                        <div class="col-md-12">
+                            <div class="alert alert-info">
+                                <h5><i class="fas fa-user"></i> Student Information</h5>
+                                <p><strong>Student ID:</strong> <span id="resultStudentId"></span></p>
+                                <p><strong>Name:</strong> <span id="resultStudentName"></span></p>
+                                <p class="mb-0"><strong>Overall Percentage:</strong> <span id="resultOverallPercentage" class="badge"></span></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Subject-wise Results -->
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h6 class="font-weight-bold text-primary mb-3">Subject-wise Performance:</h6>
+                            <div class="table-responsive">
+                                <table class="table table-bordered table-striped">
+                                    <thead class="table-primary">
+                                        <tr>
+                                            <th>Subject Code</th>
+                                            <th>Subject Name</th>
+                                            <th>Marks</th>
+                                            <th>Percentage</th>
+                                            <th>Grade</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="subjectsTable">
+                                        <!-- Results will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Error Message -->
+                <div id="errorMessage" class="alert alert-danger" style="display: none;">
+                    <i class="fas fa-exclamation-triangle"></i> <span id="errorText"></span>
+                </div>
+
+                <!-- AI Advisor CTA (shown after results) -->
+                <div id="aiAdvisorCTA" class="mt-3" style="display:none;">
+                    <a id="aiAdvisorLink" href="/ai_advisor" class="btn btn-sm"
+                       style="background:linear-gradient(135deg,#4e54c8,#8f94fb);color:#fff;border:none;border-radius:20px;padding:6px 18px;">
+                        <i class="fas fa-robot"></i> &nbsp;Get AI Analysis &amp; Suggestions
+                    </a>
+                </div>
+
+                <!-- Initial Instructions -->
+                <div id="noResults" class="alert alert-info">
+                    <i class="fas fa-info-circle"></i> Enter a student roll number above to search for their academic results and performance.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grade Distribution Chart -->
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">Grade Distribution</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="gradeChart"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Grade Distribution Chart
+const ctx = document.getElementById('gradeChart').getContext('2d');
+const gradeChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+        labels: ['A+', 'A', 'B', 'C', 'F'],
+        datasets: [{
+            data: [25, 35, 20, 15, 5],
+            backgroundColor: [
+                '#28a745',
+                '#17a2b8',
+                '#ffc107',
+                '#fd7e14',
+                '#dc3545'
+            ],
+            borderWidth: 0
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+// Student Search Functionality
+document.getElementById('searchBtn').addEventListener('click', searchStudent);
+document.getElementById('studentIdSearch').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        searchStudent();
+    }
+});
+
+function searchStudent() {
+    const studentId = document.getElementById('studentIdSearch').value.trim();
+
+    if (!studentId) {
+        showError('Please enter a student roll number');
+        return;
+    }
+
+    // Show loading
+    document.getElementById('loadingSpinner').style.display = 'block';
+    document.getElementById('searchResults').style.display = 'none';
+    document.getElementById('errorMessage').style.display = 'none';
+    document.getElementById('noResults').style.display = 'none';
+
+    // Create form data
+    const formData = new FormData();
+    formData.append('student_id', studentId);
+
+    // Make AJAX request
+    fetch('/search_student_result', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('loadingSpinner').style.display = 'none';
+
+        if (data.error) {
+            showError(data.error);
+        } else {
+            displayResults(data);
+        }
+    })
+    .catch(error => {
+        document.getElementById('loadingSpinner').style.display = 'none';
+        showError('Error searching for student results');
+        console.error('Error:', error);
+    });
+}
+
+function displayResults(data) {
+    // Display student info
+    document.getElementById('resultStudentId').textContent = data.student_id;
+    document.getElementById('resultStudentName').textContent = data.name;
+    document.getElementById('resultOverallPercentage').textContent = data.overall_percentage + '%';
+
+    // Color code the overall percentage badge
+    const overallBadge = document.getElementById('resultOverallPercentage');
+    if (data.overall_percentage >= 90) {
+        overallBadge.className = 'badge bg-success';
+    } else if (data.overall_percentage >= 80) {
+        overallBadge.className = 'badge bg-info';
+    } else if (data.overall_percentage >= 70) {
+        overallBadge.className = 'badge bg-warning';
+    } else if (data.overall_percentage >= 60) {
+        overallBadge.className = 'badge bg-secondary';
+    } else {
+        overallBadge.className = 'badge bg-danger';
+    }
+
+    // Display subjects table
+    const tableBody = document.getElementById('subjectsTable');
+    tableBody.innerHTML = '';
+
+    if (data.subjects && data.subjects.length > 0) {
+        data.subjects.forEach(subject => {
+            const row = document.createElement('tr');
+
+            // Determine grade
+            let grade = 'F';
+            let gradeClass = 'badge bg-danger';
+
+            if (subject.percentage >= 90) {
+                grade = 'A+';
+                gradeClass = 'badge bg-success';
+            } else if (subject.percentage >= 80) {
+                grade = 'A';
+                gradeClass = 'badge bg-info';
+            } else if (subject.percentage >= 70) {
+                grade = 'B';
+                gradeClass = 'badge bg-warning';
+            } else if (subject.percentage >= 60) {
+                grade = 'C';
+                gradeClass = 'badge bg-secondary';
+            }
+
+            row.innerHTML = `
+                <td><strong>${subject.subject_code}</strong></td>
+                <td>${subject.subject_name}</td>
+                <td class="text-center">${subject.obtained_marks}/${subject.max_marks}</td>
+                <td class="text-center"><strong>${subject.percentage}%</strong></td>
+                <td class="text-center"><span class="${gradeClass}">${grade}</span></td>
+            `;
+
+            tableBody.appendChild(row);
+        });
+    } else {
+        tableBody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">No grades found for this student</td></tr>';
+    }
+
+    document.getElementById('searchResults').style.display = 'block';
+    document.getElementById('aiAdvisorCTA').style.display = 'block';
+}
+
+function showError(message) {
+    document.getElementById('errorText').textContent = message;
+    document.getElementById('errorMessage').style.display = 'block';
+    document.getElementById('searchResults').style.display = 'none';
+    document.getElementById('noResults').style.display = 'none';
+}
+</script>
+{% endblock %}

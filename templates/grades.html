@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}Grades - Student Performance Tracking{% endblock %}
+
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 class="h3 mb-0 text-gray-800">Grades Management</h1>
+    <a href="{{ url_for('add_grade') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add New Grade
+    </a>
+</div>
+
+<div class="card shadow mb-4">
+    <div class="card-header py-3">
+        <h6 class="m-0 font-weight-bold text-primary">All Grades</h6>
+    </div>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-bordered" id="dataTable" width="100%" cellspacing="0">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Subject</th>
+                        <th>Marks</th>
+                        <th>Percentage</th>
+                        <th>Date</th>
+                        <th>Grade</th>
+                        <th>Semester</th>
+                        <th>Academic Year</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for grade in grades %}
+                    <tr>
+                        <td>{{ grade.student_name }} ({{ grade.student_id }})</td>
+                        <td>{{ grade.subject_name }}</td>
+                        <td>{{ grade.obtained_marks }}/{{ grade.max_marks }}</td>
+                        <td>{{ "%.1f"|format((grade.obtained_marks * 100.0 / grade.max_marks)) }}%</td>
+                        <td>{{ grade.grade_date }}</td>
+                        <td>
+                            {% set percentage = (grade.obtained_marks * 100.0 / grade.max_marks) %}
+                            {% if percentage >= 90 %}
+                                <span class="badge bg-success">A+</span>
+                            {% elif percentage >= 80 %}
+                                <span class="badge bg-info">A</span>
+                            {% elif percentage >= 70 %}
+                                <span class="badge bg-warning">B</span>
+                            {% elif percentage >= 60 %}
+                                <span class="badge bg-secondary">C</span>
+                            {% else %}
+                                <span class="badge bg-danger">F</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ grade.semester or 'N/A' }}</td>
+                        <td>{{ grade.academic_year or 'N/A' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}
